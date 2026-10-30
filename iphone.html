@@ -1106,7 +1106,7 @@ details summary{font-weight:800;font-size:14px;cursor:pointer}.hiddenInput{posit
   });
   // ===== [v6.1] 구글시트 자동 전송: 검증 1건 = 시트 1줄, 실패하면 폰에 쌓아 두고 재전송 =====
   const APP_VER = 'team-v6.1';
-  const GS_URL_DEFAULT = '';   // 팀 웹앱 주소(…/exec)를 넣어 배포하면 현장 폰에서 따로 입력할 필요 없음
+  const GS_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbz3GbIWtkjJRyvFau6NBr8pLVvoAKqtuE6vm5MAUQFoQnJl36z50MmKAkoWfgFkqgjofQ/exec';   // 팀 웹앱 주소(…/exec)를 넣어 배포하면 현장 폰에서 따로 입력할 필요 없음
   const GS_TOKEN = '';         // Apps Script의 TOKEN과 같은 값 (사용 안 하면 비워 둠)
   const GS_URL_KEY = 'scm_gs_url_v1', GS_Q_KEY = 'scm_gs_queue_v1', GS_DEV_KEY = 'scm_device_v1', GS_LAST_KEY = 'scm_gs_last_v1', GS_MAX = 3000;
   let gsQ = [], gsBusy = false, gsErr = '', gsLast = '';

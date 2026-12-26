@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>SCM 제품검증 v6.1</title>
+<title>SCM 제품검증 v6.3</title>
 <meta name="description" content="성적서·반입라벨 QR을 연속 스캔해 제품코드와 S/N을 자동 비교합니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SCM 제품검증">
@@ -47,15 +47,27 @@ details summary{font-weight:800;font-size:14px;cursor:pointer}.hiddenInput{posit
 .tbBtns{display:flex;gap:6px}.tbBtns button{border:0;border-radius:9px;padding:9px 11px;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
 .tbSheet{background:var(--ok);color:#fff}.tbShare{background:#fee500;color:#191919}
 .tbGs{flex-basis:100%;font-size:11px;font-weight:800;color:var(--muted);margin-top:-2px}.tbGs.ok{color:var(--ok)}.tbGs.bad{color:var(--bad)}.tbGs.wait{color:var(--wait)}
+/* [v6.3] 현재 Line + 새로 시작 */
+.tbLineRow{flex-basis:100%;display:flex;align-items:center;gap:8px}.tbLines{flex:1;min-width:0}.tbPrev{font-size:12px;font-weight:800;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tbPrev[hidden]{display:none}.tbLine{font-size:14px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbNew{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:9px;padding:8px 12px;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
+.newPanel{flex-basis:100%;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px}.newPanel[hidden]{display:none}.newPanel p{margin:0 0 8px;font-size:14px;font-weight:800;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>SCM 제품검증</h1><span class="badge">iPhone·Android v6.1</span></div>
+  <div class="top"><h1>SCM 제품검증</h1><span class="badge">iPhone·Android v6.3</span></div>
 
   <div id="topBar" class="topbar">
     <div class="tbKpi"><span>총<b id="tbTotal">0</b></span><span class="p">PASS<b id="tbPass">0</b></span><span class="f">FAIL<b id="tbFail">0</b></span></div>
     <div class="tbBtns"><button id="tbSheetBtn" class="tbSheet" type="button">시트 전송</button><button id="tbShareBtn" class="tbShare" type="button">카톡</button></div>
+    <div class="tbLineRow"><div class="tbLines"><div id="tbLine" class="tbLine">Line : 미입력</div><div id="tbPrev" class="tbPrev" hidden></div></div><button id="tbNewBtn" class="tbNew" type="button">새로 시작</button></div>
+    <div id="newPanel" class="newPanel" hidden>
+      <p id="newInfo"></p>
+      <label for="newLine">다음 Line</label>
+      <input type="text" id="newLine" placeholder="예: 15 LINE" autocomplete="off">
+      <div class="row"><button id="newGoBtn" class="primary" type="button">보관하고 새로 시작</button></div>
+      <div class="row"><button id="newRenameBtn" class="secondaryBtn" type="button" hidden>수량 유지, 이름만 수정</button><button id="newCancelBtn" class="secondaryBtn" type="button">취소</button></div>
+    </div>
     <div id="tbGs" class="tbGs">구글시트: 연결 안 됨</div>
   </div>
 
@@ -197,7 +209,6 @@ details summary{font-weight:800;font-size:14px;cursor:pointer}.hiddenInput{posit
     <div class="row">
       <button id="shareBtn" class="primary" type="button">카카오톡 등으로 공유</button>
       <button id="selectBtn" class="secondaryBtn" type="button">메시지 복사</button>
-      <button id="resetBtn" class="danger" type="button">전체 초기화</button>
     </div>
   </div>
 
@@ -207,7 +218,7 @@ details summary{font-weight:800;font-size:14px;cursor:pointer}.hiddenInput{posit
     <div class="row"><button id="linkShareBtn" class="primary" type="button">앱 링크 공유</button></div>
   </div>
 
-  <div class="foot">v6.1 변경: ① 화면 맨 위에 스캔 수량(총·PASS·FAIL)과 [시트 전송]·[카톡] 버튼 고정 — 스크롤하지 않고 바로 확인·전송 ② 구글시트 자동 전송 — 검증(PASS·FAIL·중복)마다 팀 구글시트에 한 줄씩 기록, 인터넷이 끊기면 폰에 모아 두었다가 자동 재전송, 같은 건은 두 번 기록되지 않음.<br>v6 동작 방식: 카메라 영상을 약 0.13초 간격으로 분석해 QR/DataMatrix를 찾습니다. 같은 코드가 설정한 횟수(빠름 2회·보통 5회·느림 8회)만큼 연속으로 읽혀야 인정(오인식 방지)하며, 화면에 서로 다른 코드가 2개 이상 보이면 인식하지 않습니다. 어두운 곳·그림자에서는 조명을 평평하게 보정한 화면(3가지 방식)을 번갈아 재시도하고(플래시 권장), 1~3프레임 놓쳐도 인식 진행이 끊기지 않습니다. 화면 왼쪽 위 '0 | 2'는 읽은 QR 개수이며 인식 중인 코드는 노란 테두리, 완료는 초록 테두리로 표시됩니다. 두 번째 QR이 2초 안에 안 읽히면 카메라에 비친 S/N 글자를 자동으로 읽어(글자 인식, 인터넷 필요) 첫 번째 QR의 S/N과 대조하고(숫자와 모양이 비슷한 글자 — 0↔O·Q·D, 1↔I·L, 5↔S, 8↔B, 2↔Z, 6↔G — 는 같은 글자로 보고 그 외에는 정확히 일치해야 '일치'로 보며, 일치해도 첫 번째 문서의 인쇄 글자를 다시 읽었을 수 있어 [확인] 버튼을 직접 눌러야 PASS, 한두 글자만 달라 보이면 PASS 버튼 없이 안내만 표시), 직접 입력(보이는 끝자리 60% 이상만 입력해도 됨, '[끝자리 입력]'으로 기록)으로도 대조할 수 있으며 이 경우 '[S/N 대조]'로 기록됩니다(제품코드는 확인되지 않음). 카메라 화면이 절반 이상 스크롤로 가려지면 스캔이 자동으로 멈추고, 스크롤하는 동안에도 잠깐 인식을 쉽니다. 제품코드·S/N 추출 규칙과 중복(이미 PASS된 S/N) 차단은 v3와 같습니다. 방금 끝난 제품의 QR은 화면에서 벗어날 때까지 무시하므로 다음 제품으로 자연스럽게 넘어갑니다. PASS는 짧은 '삑' 1회, FAIL/중복은 길게 2회 소리와 진동이 나며 FAIL·중복은 자동으로 넘어가지 않고 멈춥니다. 검증 결과는 이 브라우저에 자동 저장되며 '전체 초기화'로만 지워지고(임시저장 목록은 유지), 첫 번째 QR만 읽은 상태도 복원됩니다. 이름을 붙인 임시저장과 백업 파일 저장/불러오기도 지원합니다. 스캔·입력이 있을 때마다 즉시 저장하고, 추가로 30초마다·화면을 벗어날 때 자동 백업을 따로 남깁니다. 어두우면(약 2초 연속) 플래시를 자동으로 켜고, 웹에서는 플래시 밝기를 조절할 수 없어 빛이 너무 강해 화면이 하얗게 날아가면 카메라 노출을 단계적으로 낮추고 그래도 심하면 플래시를 끄고 15초간 다시 켜지 않습니다. 플래시 버튼을 직접 누르면 60초간 자동 제어를 쉽니다. 중복(이미 PASS된 S/N)이 뜨면 다음 제품 QR을 비추는 즉시 이어서 진행됩니다. 첫 검증 후 12시간이 지나면 기록을 임시저장에 '자동 보관'하고 초기화합니다(스캔 중인 제품이 있으면 끝난 뒤). 실시간 카메라는 HTTPS 주소(또는 localhost)에서만 동작할 수 있습니다.</div>
+  <div class="foot">v6.3 변경: 맨 위에 현재 Line·직전 Line 수량과 [새로 시작] 버튼 추가 — 라인이 바뀌면 이전 라인 기록을 임시저장에 보관하고 수량을 0부터 셉니다. Line 칸을 직접 바꿔도 새로 시작할지 물어봅니다.<br>v6.1 변경: ① 화면 맨 위에 스캔 수량(총·PASS·FAIL)과 [시트 전송]·[카톡] 버튼 고정 — 스크롤하지 않고 바로 확인·전송 ② 구글시트 자동 전송 — 검증(PASS·FAIL·중복)마다 팀 구글시트에 한 줄씩 기록, 인터넷이 끊기면 폰에 모아 두었다가 자동 재전송, 같은 건은 두 번 기록되지 않음.<br>v6 동작 방식: 카메라 영상을 약 0.13초 간격으로 분석해 QR/DataMatrix를 찾습니다. 같은 코드가 설정한 횟수(빠름 2회·보통 5회·느림 8회)만큼 연속으로 읽혀야 인정(오인식 방지)하며, 화면에 서로 다른 코드가 2개 이상 보이면 인식하지 않습니다. 어두운 곳·그림자에서는 조명을 평평하게 보정한 화면(3가지 방식)을 번갈아 재시도하고(플래시 권장), 1~3프레임 놓쳐도 인식 진행이 끊기지 않습니다. 화면 왼쪽 위 '0 | 2'는 읽은 QR 개수이며 인식 중인 코드는 노란 테두리, 완료는 초록 테두리로 표시됩니다. 두 번째 QR이 2초 안에 안 읽히면 카메라에 비친 S/N 글자를 자동으로 읽어(글자 인식, 인터넷 필요) 첫 번째 QR의 S/N과 대조하고(숫자와 모양이 비슷한 글자 — 0↔O·Q·D, 1↔I·L, 5↔S, 8↔B, 2↔Z, 6↔G — 는 같은 글자로 보고 그 외에는 정확히 일치해야 '일치'로 보며, 일치해도 첫 번째 문서의 인쇄 글자를 다시 읽었을 수 있어 [확인] 버튼을 직접 눌러야 PASS, 한두 글자만 달라 보이면 PASS 버튼 없이 안내만 표시), 직접 입력(보이는 끝자리 60% 이상만 입력해도 됨, '[끝자리 입력]'으로 기록)으로도 대조할 수 있으며 이 경우 '[S/N 대조]'로 기록됩니다(제품코드는 확인되지 않음). 카메라 화면이 절반 이상 스크롤로 가려지면 스캔이 자동으로 멈추고, 스크롤하는 동안에도 잠깐 인식을 쉽니다. 제품코드·S/N 추출 규칙과 중복(이미 PASS된 S/N) 차단은 v3와 같습니다. 방금 끝난 제품의 QR은 화면에서 벗어날 때까지 무시하므로 다음 제품으로 자연스럽게 넘어갑니다. PASS는 짧은 '삑' 1회, FAIL/중복은 길게 2회 소리와 진동이 나며 FAIL·중복은 자동으로 넘어가지 않고 멈춥니다. 검증 결과는 이 브라우저에 자동 저장되며 '전체 초기화'로만 지워지고(임시저장 목록은 유지), 첫 번째 QR만 읽은 상태도 복원됩니다. 이름을 붙인 임시저장과 백업 파일 저장/불러오기도 지원합니다. 스캔·입력이 있을 때마다 즉시 저장하고, 추가로 30초마다·화면을 벗어날 때 자동 백업을 따로 남깁니다. 어두우면(약 2초 연속) 플래시를 자동으로 켜고, 웹에서는 플래시 밝기를 조절할 수 없어 빛이 너무 강해 화면이 하얗게 날아가면 카메라 노출을 단계적으로 낮추고 그래도 심하면 플래시를 끄고 15초간 다시 켜지 않습니다. 플래시 버튼을 직접 누르면 60초간 자동 제어를 쉽니다. 중복(이미 PASS된 S/N)이 뜨면 다음 제품 QR을 비추는 즉시 이어서 진행됩니다. 첫 검증 후 12시간이 지나면 기록을 임시저장에 '자동 보관'하고 초기화합니다(스캔 중인 제품이 있으면 끝난 뒤). 실시간 카메라는 HTTPS 주소(또는 localhost)에서만 동작할 수 있습니다.</div>
 </div>
 
 <!-- [v5] 아이폰(Safari·Chrome) 지원: 브라우저에 내장 코드 인식(BarcodeDetector)이 없으면 zxing-wasm 3.1.4 (MIT) 엔진으로 대체. 인터넷 불필요 -->
@@ -345,7 +356,7 @@ details summary{font-weight:800;font-size:14px;cursor:pointer}.hiddenInput{posit
     try{ updateResetInfo(); }catch(e){}
     const pass=records.filter(r=>r.result==='PASS').length, fail=records.length-pass;
     $('totalCount').textContent=records.length; $('passCount').textContent=pass; $('failCount').textContent=fail;
-    $('tbTotal').textContent=records.length; $('tbPass').textContent=pass; $('tbFail').textContent=fail;
+    $('tbLine').textContent='Line : '+($('line').value.trim()||'미입력'); if(!$('newPanel').hidden) newInfo(); $('tbTotal').textContent=records.length; $('tbPass').textContent=pass; $('tbFail').textContent=fail;
     $('log').innerHTML = records.length ? records.slice().reverse().map(r=>{
       const retry = (r.history && r.history.length ? ` <span class="muted">(재검증 · 이전 ${r.history.join('→')})</span>` : '') + (r.via ? ` <span class="muted">[${escapeHtml(r.via)} 대조]</span>` : '');
       return `<div class="logitem"><b>#${r.no}</b> <span class="${r.result==='PASS'?'pass':'fail'}">${r.result}</span>${retry} <span class="muted">${fmt(r.ts).slice(11)}</span><br><span class="muted">제품코드 ${escapeHtml(r.docItem)} ↔ ${escapeHtml(r.labelItem)}<br>S/N ${escapeHtml(r.docSn)} ↔ ${escapeHtml(r.labelSn)}</span></div>`;
@@ -979,7 +990,7 @@ details summary{font-weight:800;font-size:14px;cursor:pointer}.hiddenInput{posit
   const RESET_MS = 12*3600*1000, RESET_KEY = 'scm_autoreset_v4';
   function batchStart(){ return records.length ? Math.min(...records.map(r => new Date(r.ts).getTime()).filter(t => !isNaN(t))) : 0; }
   function updateResetInfo(){
-    if(!$('autoReset').checked){ $('resetInfo').textContent = '자동 초기화 꺼짐 — 직접 [전체 초기화]를 눌러야 합니다.'; return; }
+    if(!$('autoReset').checked){ $('resetInfo').textContent = '자동 초기화 꺼짐 — 직접 맨 위 [새로 시작]을 눌러야 합니다.'; return; }
     const t0 = batchStart();
     if(!records.length || !t0){ $('resetInfo').textContent = '첫 검증 후 12시간이 지나면 기록을 임시저장에 보관하고 자동으로 초기화합니다.'; return; }
     const left = RESET_MS - (Date.now() - t0), h = Math.max(0, Math.floor(left/3600000)), m = Math.max(0, Math.floor((left%3600000)/60000));
@@ -994,7 +1005,7 @@ details summary{font-weight:800;font-size:14px;cursor:pointer}.hiddenInput{posit
       saved.push(snap);
       const autos = saved.filter(x => x.auto); if(autos.length > 20) saved = saved.filter(x => !x.auto || autos.indexOf(x) >= autos.length - 20);   // 자동 보관은 최근 20개만
       persistSaved();
-      records = []; ignore = new Map(); newProduct(false); renderSummary(); renderSaved(); save();
+      markPrev(); records = []; ignore = new Map(); newProduct(false); renderSummary(); renderSaved(); save();
       $('resetNoticeMsg').textContent = `12시간이 지나 이전 검증 기록 ${n}건(PASS ${pass}, FAIL ${n-pass})을 '임시저장'에 "${snap.name}"으로 보관하고 초기화했습니다. 필요하면 [불러오기]로 되돌릴 수 있습니다.`;
       $('resetNotice').hidden = false;
     }
@@ -1006,7 +1017,49 @@ details summary{font-weight:800;font-size:14px;cursor:pointer}.hiddenInput{posit
   setInterval(()=>checkAutoReset(false), 60000);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkAutoReset(false); });
 
-  $('resetBtn').addEventListener('click',()=>{ if(!confirm('누적 검증 결과를 모두 초기화할까요?')) return; records=[]; ignore=new Map(); newProduct(false); renderSummary(); save(); });
+  // ===== [v6.3] 새로 시작(라인 전환): 현재 기록은 임시저장에 보관하고 수량을 0부터 =====
+  const PREV_KEY = 'scm_prevline_v1';
+  function markPrev(){   // 초기화 직전에 호출: 끝낸 라인과 수량을 기억
+    if(!records.length) return;
+    const pass = records.filter(r=>r.result==='PASS').length;
+    try{ localStorage.setItem(PREV_KEY, JSON.stringify({line:$('line').value.trim()||'Line 미입력', n:records.length, pass, fail:records.length-pass, ts:new Date().toISOString()})); }catch(e){}
+    renderPrev();
+  }
+  function renderPrev(){
+    let p = null; try{ p = JSON.parse(localStorage.getItem(PREV_KEY)||'null'); }catch(e){}
+    $('tbPrev').hidden = !p; if(!p) return;
+    const day = fmt(p.ts).slice(0,10) === fmt(new Date()).slice(0,10) ? '' : ` · ${fmt(p.ts).slice(5,10)}`;
+    $('tbPrev').textContent = `직전 ${p.line} · ${p.n}건 (PASS ${p.pass}, FAIL ${p.fail})${day}`;
+  }
+  renderPrev();
+  let lineBefore = '';
+  function newInfo(){
+    const n = records.length, pass = records.filter(r=>r.result==='PASS').length, ln = $('line').value.trim() || 'Line 미입력';
+    $('newInfo').textContent = n ? `${ln} · 총 ${n}건 (PASS ${pass}, FAIL ${n-pass})을 보관하고 수량을 0부터 다시 셉니다.` : '아직 검증 기록이 없습니다. 다음 Line만 바꿉니다.';
+    $('newGoBtn').textContent = n ? '보관하고 새로 시작' : '이 Line으로 시작';
+  }
+  function openNew(next, rename){
+    $('newLine').value = next; $('newRenameBtn').hidden = !rename; newInfo(); $('newPanel').hidden = false;
+  }
+  function closeNew(){ $('newPanel').hidden = true; }
+  $('tbNewBtn').addEventListener('click', ()=>{ if(!$('newPanel').hidden){ closeNew(); return; } openNew('', false); });
+  $('newCancelBtn').addEventListener('click', closeNew);
+  $('newRenameBtn').addEventListener('click', ()=>{ $('line').value = $('newLine').value.trim(); closeNew(); renderSummary(); save(); });
+  $('newGoBtn').addEventListener('click', ()=>{
+    const next = $('newLine').value.trim();
+    if(!next){ $('newLine').focus(); $('newInfo').textContent = '다음 Line을 입력하세요. (같은 라인이면 같은 이름을 다시 입력)'; return; }
+    let kept = null;
+    if(records.length){ kept = makeSnapshot(); if(!kept) return; }   // 보관에 실패하면 초기화하지 않음
+    markPrev(); records = []; $('line').value = next; closeNew(); newProduct(false); renderSummary(); save();   // ignore는 유지: 화면에 남아 있는 직전 QR이 새 라인으로 세어지지 않게
+    setStatus(kept ? `${kept.records.length}건을 "${kept.name}"(으)로 보관했습니다. ${next} 스캔을 시작하세요.` : `${next} 스캔을 시작하세요.`, 'ok');
+  });
+  // Line 칸을 직접 바꾼 경우: 이미 기록이 있으면 이어서 셀지 새로 시작할지 확인
+  $('line').addEventListener('focus', ()=>{ lineBefore = $('line').value; });
+  $('line').addEventListener('change', ()=>{
+    const next = $('line').value.trim(), prev = lineBefore.trim();
+    if(!records.length || !prev || !next || next === prev){ lineBefore = $('line').value; return; }
+    $('line').value = lineBefore; renderSummary(); save(); openNew(next, true);
+  });
 
   try{ const v = localStorage.getItem(SENS_KEY); if(v && SENS[v]) $('sens').value = v; }catch(e){}
   need = SENS[$('sens').value] || SENS.normal;
@@ -1037,7 +1090,7 @@ details summary{font-weight:800;font-size:14px;cursor:pointer}.hiddenInput{posit
   $('saveSnapBtn').addEventListener('click', ()=>{ const s = makeSnapshot(); if(s) setStatus(`"${s.name}" 임시저장했습니다. (${s.records.length}건)`,'ok'); });
   $('saveNewBtn').addEventListener('click', ()=>{
     const s = makeSnapshot(); if(!s) return;
-    records = []; ignore = new Map(); newProduct(false); renderSummary(); save();
+    markPrev(); records = []; ignore = new Map(); newProduct(false); renderSummary(); save();
     setStatus(`"${s.name}" 임시저장 후 새로 시작합니다.`,'ok');
   });
   $('savedList').addEventListener('click', e=>{
@@ -1105,7 +1158,7 @@ details summary{font-weight:800;font-size:14px;cursor:pointer}.hiddenInput{posit
     setStatus(`자동 백업(${fmt(a.ts)})을 복구했습니다. (${records.length}건)`,'ok');
   });
   // ===== [v6.1] 구글시트 자동 전송: 검증 1건 = 시트 1줄, 실패하면 폰에 쌓아 두고 재전송 =====
-  const APP_VER = 'team-v6.1';
+  const APP_VER = 'team-v6.3';
   const GS_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbz3GbIWtkjJRyvFau6NBr8pLVvoAKqtuE6vm5MAUQFoQnJl36z50MmKAkoWfgFkqgjofQ/exec';   // 팀 웹앱 주소(…/exec)를 넣어 배포하면 현장 폰에서 따로 입력할 필요 없음
   const GS_TOKEN = '';         // Apps Script의 TOKEN과 같은 값 (사용 안 하면 비워 둠)
   const GS_URL_KEY = 'scm_gs_url_v1', GS_Q_KEY = 'scm_gs_queue_v1', GS_DEV_KEY = 'scm_device_v1', GS_LAST_KEY = 'scm_gs_last_v1', GS_MAX = 3000;
